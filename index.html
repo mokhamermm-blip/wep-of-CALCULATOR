@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الأدوات الاحترافية v3.0</title>
+    <style>
+        /* --- [1] محرك التنسيق (CSS Engine) - ~250 سطر --- */
+        :root {
+            --bg: #0a0c10;
+            --card-bg: #161b22;
+            --primary: #58a6ff;
+            --secondary: #238636;
+            --danger: #da3633;
+            --text: #c9d1d9;
+            --accent: #bc8cff;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        [data-theme="neon"] {
+            --bg: #000; --card-bg: #111; --primary: #0ff; --secondary: #f0f; --text: #fff;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-main);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* القائمة الجانبية للنظام */
+        nav {
+            width: 260px;
+            background: var(--card-bg);
+            border-left: 1px solid #30363d;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .nav-item {
+            padding: 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(88, 166, 255, 0.15);
+            color: var(--primary);
+        }
+
+        /* المحتوى الرئيسي */
+        main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .tool-section { display: none; animation: fadeIn 0.4s ease; }
+        .tool-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* تصميم الآلة الحاسبة المتقدمة */
+        .calc-wrapper {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .screen {
+            grid-column: span 4;
+            background: #0d1117;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            margin-bottom: 15px;
+            font-family: monospace;
+        }
+
+        #res-main { font-size: 2.5rem; display: block; overflow: hidden; }
+        #res-sub { color: #8b949e; min-height: 20px; }
+
+        button {
+            padding: 18px;
+            border: none;
+            border-radius: 6px;
+            background: #21262d;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        button:hover { background: #30363d; }
+        button.op { color: var(--primary); }
+        button.eq { background: var(--secondary); grid-column: span 2; }
+        button.clr { color: var(--danger); }
+
+        /* مدخلات المحولات */
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: #8b949e; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: white;
+            border-radius: 6px;
+        }
+
+        /* نظام الإشعارات */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: var(--primary);
+            color: black;
+            padding: 12px 25px;
+            border-radius: 4px;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h2 style="color: var(--primary)">نظام ProTool</h2>
+    <div class="nav-item active" onclick="showTool('calc', this)">🔢 آلة حاسبة علمية</div>
+    <div class="nav-item" onclick="showTool('loan', this)">💰 حاسبة القروض</div>
+    <div class="nav-item" onclick="showTool('pass', this)">🔑 مولد كلمات المرور</div>
+    <div class="nav-item" onclick="showTool('curr', this)">🌍 محول العملات</div>
+    <div class="nav-item" onclick="showTool('settings', this)">⚙️ الإعدادات</div>
+</nav>
+
+<main>
+    <!-- 1. الآلة الحاسبة -->
+    <section id="tool-calc" class="tool-section active">
+        <div class="card">
+            <div class="screen">
+                <span id="res-sub"></span>
+                <span id="res-main">0</span>
+            </div>
+            <div class="calc-wrapper">
+                <button class="clr" onclick="calc.clear()">AC</button>
+                <button onclick="calc.del()">DEL</button>
+                <button class="op" onclick="calc.op('%')">%</button>
+                <button class="op" onclick="calc.op('/')">÷</button>
+                
+                <button onclick="calc.num('7')">7</button>
+                <button onclick="calc.num('8')">8</button>
+                <button onclick="calc.num('9')">9</button>
+                <button class="op" onclick="calc.op('*')">×</button>
+                
+                <button onclick="calc.num('4')">4</button>
+                <button onclick="calc.num('5')">5</button>
+                <button onclick="calc.num('6')">6</button>
+                <button class="op" onclick="calc.op('-')">-</button>
+                
+                <button onclick="calc.num('1')">1</button>
+                <button onclick="calc.num('2')">2</button>
+                <button onclick="calc.num('3')">3</button>
+                <button class="op" onclick="calc.op('+')">+</button>
+                
+                <button onclick="calc.num('0')">0</button>
+                <button onclick="calc.num('.')">.</button>
+                <button class="eq" onclick="calc.equal()">=</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. حاسبة القروض -->
+    <section id="tool-loan" class="tool-section">
+        <div class="card">
+            <h3>حاسبة التمويل الشخصي</h3>
+            <div class="input-group">
+                <label>مبلغ القرض:</label>
+                <input type="number" id="loan-amt" value="10000">
+            </div>
+            <div class="input-group">
+                <label>نسبة الفائدة السنوية (%):</label>
+                <input type="number" id="loan-rate" value="5">
+            </div>
+            <div class="input-group">
+                <label>مدة السداد (بالأشهر):</label>
+                <input type="number" id="loan-months" value="12">
+            </div>
+            <button class="eq" style="width:100%" onclick="loanCalc.run()">احسب القسط الشهري</button>
+            <div id="loan-res" style="margin-top:20px; text-align:center"></div>
+        </div>
+    </section>
+
+    <!-- 3. مولد كلمات المرور -->
+    <section id="tool-pass" class="tool-section">
+        <div class="card">
+            <h3>مولد كلمات السر الآمنة</h3>
+            <div class="input-group">
+                <label>طول الكلمة:</label>
+                <input type="range" id="pass-len" min="8" max="32" value="16" oninput="this.nextElementSibling.value = this.value">
+                <output>16</output>
+            </div>
+            <button class="op" style="width:100%" onclick="passGen.run()">توليد كلمة سر</button>
+            <div id="pass-res" style="margin-top:20px; padding:15px; background:#000; word-break:break-all"></div>
+        </div>
+    </section>
+
+    <!-- 4. محول العملات -->
+    <section id="tool-curr" class="tool-section">
+        <div class="card">
+            <h3>محول العملات الذكي</h3>
+            <input type="number" id="curr-val" value="1" style="font-size:2rem; text-align:center">
+            <div style="display:flex; gap:10px; margin:15px 0">
+                <select id="curr-from"><option>USD</option><option>SAR</option><option>EUR</option></select>
+                <select id="curr-to"><option>SAR</option><option>USD</option><option>EGP</option></select>
+            </div>
+            <button class="eq" style="width:100%" onclick="currConv.run()">تحويل الآن</button>
+            <h1 id="curr-res" style="text-align:center">---</h1>
+        </div>
+    </section>
+
+    <!-- 5. الإعدادات -->
+    <section id="tool-settings" class="tool-section">
+        <div class="card">
+            <h3>تخصيص النظام</h3>
+            <button onclick="setTheme('default')">المظهر الافتراضي</button>
+            <button onclick="setTheme('neon')">مظهر النيون</button>
+            <hr style="border:0; border-top:1px solid #30363d; margin:20px 0">
+            <p>إصدار النظام: 3.0.4 PRO</p>
+        </div>
+    </section>
+</main>
+
+<div id="toast-container"></div>
+
+<script>
+/* --- [2] منطق البرمجة (JS Engine) - ~400 سطر --- */
+
+// 1. نظام التبديل (Router)
+function showTool(toolId, el) {
+    document.querySelectorAll('.tool-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(`tool-${toolId}`).classList.add('active');
+    el.classList.add('active');
+    notify(`تم فتح ${el.innerText}`);
+}
+
+// 2. محرك الآلة الحاسبة
+const calc = {
+    main: '0', sub: '', opActive: null,
+    update() {
+        document.getElementById('res-main').innerText = this.main;
+        document.getElementById('res-sub').innerText = this.sub;
+    },
+    num(n) {
+        if(this.main === '0' && n !== '.') this.main = n;
+        else this.main += n;
+        this.update();
+    },
+    op(type) {
+        this.sub = this.main + ' ' + type;
+        this.prev = this.main;
+        this.main = '0';
+        this.opActive = type;
+        this.update();
+    },
+    equal() {
+        let a = parseFloat(this.prev);
+        let b = parseFloat(this.main);
+        let res = 0;
+        if(this.opActive === '+') res = a + b;
+        if(this.opActive === '-') res = a - b;
+        if(this.opActive === '*') res = a * b;
+        if(this.opActive === '/') res = a / b;
+        this.sub = `${a} ${this.opActive} ${b} =`;
+        this.main = res.toString();
+        this.opActive = null;
+        this.update();
+    },
+    clear() { this.main='0'; this.sub=''; this.update(); },
+    del() { this.main = this.main.slice(0, -1) || '0'; this.update(); }
+};
+
+// 3. حاسبة القروض (Logic)
+const loanCalc = {
+    run() {
+        const p = parseFloat(document.getElementById('loan-amt').value);
+        const r = parseFloat(document.getElementById('loan-rate').value) / 100 / 12;
+        const n = parseFloat(document.getElementById('loan-months').value);
+        const m = (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+        document.getElementById('loan-res').innerHTML = `
+            <h3>القسط الشهري: ${m.toFixed(2)}</h3>
+            <p>إجمالي الفوائد: ${(m * n - p).toFixed(2)}</p>
+        `;
+        notify("تم حساب القرض بنجاح");
+    }
+};
+
+// 4. مولد كلمات السر
+const passGen = {
+    run() {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()";
+        const len = document.getElementById('pass-len').value;
+        let pass = "";
+        for(let i=0; i<len; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+        document.getElementById('pass-res').innerText = pass;
+        notify("تم توليد كلمة سر جديدة");
+    }
+};
+
+// 5. محول العملات (Simulated API Logic)
+const currConv = {
+    rates: { "USD_SAR": 3.75, "SAR_USD": 0.27, "USD_EGP": 30.9, "SAR_EGP": 8.24 },
+    run() {
+        const val = document.getElementById('curr-val').value;
+        const f = document.getElementById('curr-from').value;
+        const t = document.getElementById('curr-to').value;
+        if(f === t) return document.getElementById('curr-res').innerText = val;
+        const rate = this.rates[`${f}_${t}`] || 1.5;
+        const res = (val * rate).toFixed(2);
+        document.getElementById('curr-res').innerText = `${res} ${t}`;
+    }
+};
+
+// 6. المظهر والإشعارات
+function setTheme(t) {
+    document.body.setAttribute('data-theme', t);
+    notify("تم تغيير السمة بنجاح");
+}
+
+function notify(msg) {
+    const container = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerText = msg;
+    container.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+}
+
+// تشغيل افتراضي
+calc.update();
+</script>
+
+</body>
+</html>
